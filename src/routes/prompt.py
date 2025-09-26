@@ -9,9 +9,9 @@ prompt_bp = Blueprint("prompt", __name__)
 # Template prompts for each image type
 PROMPT_TEMPLATES = {
     "image_type_1": """Tạo hình ảnh sản phẩm nước hoa {name} được lồng thông tin vào trong khung hình theo phong cách infographic chuyên nghiệp. Hình ảnh phải bao gồm:
-- Chai nước hoa {name} được đặt ở vị trí trung tâm
+- Chai nước hoa {name} được đặt ở vị trí trung tâm, kích thước cân đối với khung cảnh, không quá lớn.
 - Khung thông tin sản phẩm với nền trong suốt hoặc màu nhẹ
-- Thông tin chi tiết bằng tiếng Việt với font Unicode rõ ràng:
+- Thông tin chi tiết bằng tiếng Việt với font Unicode rõ ràng, dễ đọc (ví dụ: Arial, Times New Roman hoặc font có phong cách tương tự Canva, không lỗi tiếng Việt):
   + Tên sản phẩm: {name}
   + Loại: {type}
   + Lưu hương: {longevity}
@@ -25,8 +25,8 @@ PROMPT_TEMPLATES = {
 - Màu sắc hài hòa với tông màu của chai nước hoa
 - Layout cân đối, dễ đọc, thông tin được sắp xếp khoa học""",
 
-    "image_type_2": """Tạo hình ảnh sản phẩm {name} theo phong cách đồ họa thông tin (infographic) với các chi tiết chính được tích hợp một cách tinh tế bằng tiếng Việt - font Unicode:
-- Chai nước hoa {name} là điểm nhấn chính
+    "image_type_2": """Tạo hình ảnh sản phẩm {name} theo phong cách đồ họa thông tin (infographic) với các chi tiết chính được tích hợp một cách tinh tế bằng tiếng Việt - font Unicode rõ ràng, dễ đọc (ví dụ: Arial, Times New Roman hoặc font có phong cách tương tự Canva, không lỗi tiếng Việt):
+- Chai nước hoa {name} là điểm nhấn chính, kích thước cân đối với tổng thể hình ảnh.
 - Các biểu tượng và icon minh họa cho từng đặc tính
 - Thông tin được trình bày dưới dạng infographic:
   + Biểu đồ lưu hương: {longevity}
@@ -39,45 +39,45 @@ PROMPT_TEMPLATES = {
 - Background gradient hoặc pattern tinh tế""",
 
     "image_type_3": """Tạo hình ảnh chai nước hoa {name} hòa mình vào môi trường tự nhiên, phản chiếu mùi hương của nó:
-- Chai {name} được đặt trong bối cảnh tự nhiên phù hợp với notes mùi hương
+- Chai {name} được đặt trong bối cảnh tự nhiên phù hợp với notes mùi hương, kích thước cân đối, không quá lớn so với khung cảnh.
 - Môi trường tự nhiên: {natural_environment}
 - Ánh sáng tự nhiên tạo hiệu ứng lung linh trên chai
 - Các yếu tố tự nhiên xung quanh phản ánh mùi hương: {scent_elements}
-- Thông tin sản phẩm ngắn gọn được tích hợp tinh tế:
+- Thông tin sản phẩm ngắn gọn được tích hợp tinh tế, sử dụng font Unicode rõ ràng, dễ đọc (ví dụ: Arial, Times New Roman hoặc font có phong cách tương tự Canva, không lỗi tiếng Việt):
   + Tên: {name}
   + Phong cách: {style_description}
   + Cảm xúc: {emotion}
 - Text overlay với font Unicode Việt Nam, màu sắc hài hòa với môi trường
-- Composition cân đối giữa sản phẩm và thiên nhiên
+- Composition cân đối giữa sản phẩm và thiên nhiên, tạo cảm giác tự nhiên, hài hòa.
 - Mood phù hợp với {gender} và tính cách mùi hương""",
 
     "image_type_4": """Tạo một bức ảnh sản phẩm {name} độc đáo gợi lên trực quan mùi hương hoặc tâm trạng của sản phẩm:
-- Góc chụp sáng tạo, khác biệt cho chai {name}
+- Góc chụp sáng tạo, khác biệt cho chai {name}, kích thước cân đối, không quá lớn so với tổng thể hình ảnh.
 - Visual metaphor thể hiện mùi hương: {scent_metaphor}
 - Hiệu ứng ánh sáng và bóng đổ tạo drama
 - Màu sắc và texture gợi lên cảm giác mùi hương
 - Props và styling phù hợp với concept: {styling_props}
-- Thông tin sản phẩm ngắn gọn:
+- Thông tin sản phẩm ngắn gọn được tích hợp tinh tế, sử dụng font Unicode rõ ràng, dễ đọc (ví dụ: Arial, Times New Roman hoặc font có phong cách tương tự Canva, không lỗi tiếng Việt):
   + {name}
   + Đặc trưng: {signature_trait}
   + Cảm giác: {sensory_description}
 - Typography nghệ thuật với font Unicode Việt Nam
-- Composition tạo focus mạnh vào sản phẩm
+- Composition tạo focus mạnh vào sản phẩm, đảm bảo sự hài hòa và tự nhiên.
 - Mood và atmosphere phù hợp với {gender}""",
 
     "image_type_5": """Tạo hình ảnh một mô hình với sản phẩm {name} trong bối cảnh thực tế liên quan đến đặc tính của nước hoa:
 - Model {gender_model} trong bối cảnh: {lifestyle_context}
-- Chai {name} được tích hợp tự nhiên vào scene
+- Chai {name} được tích hợp tự nhiên vào scene, kích thước cân đối, không quá lớn so với model và khung cảnh.
 - Styling và makeup phù hợp với tính cách mùi hương
 - Lighting và mood phản ánh đặc tính sản phẩm: {product_personality}
 - Background và props hỗ trợ storytelling: {story_elements}
-- Thông tin sản phẩm được đặt tinh tế:
+- Thông tin sản phẩm được đặt tinh tế, sử dụng font Unicode rõ ràng, dễ đọc (ví dụ: Arial, Times New Roman hoặc font có phong cách tương tự Canva, không lỗi tiếng Việt):
   + {name}
   + Phù hợp: {suitable_for}
   + Phong cách: {lifestyle_style}
 - Text integration tự nhiên với font Unicode Việt Nam
 - Color grading phù hợp với brand và {gender}
-- Composition cân bằng giữa model, sản phẩm và thông tin"""
+- Composition cân bằng giữa model, sản phẩm và thông tin, tạo cảm giác tự nhiên và hài hòa."""
 }
 
 def extract_product_info(product_input, gender):
