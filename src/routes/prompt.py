@@ -2,8 +2,9 @@ from flask import Blueprint, request, jsonify
 from flask_cors import cross_origin
 import re
 import json
+from .product_info_extractor import get_product_details
 
-prompt_bp = Blueprint('prompt', __name__)
+prompt_bp = Blueprint("prompt", __name__)
 
 # Template prompts for each image type
 PROMPT_TEMPLATES = {
@@ -12,7 +13,7 @@ PROMPT_TEMPLATES = {
 - Khung thông tin sản phẩm với nền trong suốt hoặc màu nhẹ
 - Thông tin chi tiết bằng tiếng Việt với font Unicode rõ ràng:
   + Tên sản phẩm: {product_name}
-  + Loại: Eau de Parfum
+  + Loại: {type}
   + Lưu hương: {longevity}
   + Tỏa hương: {sillage}
   + Dùng khi nào: {occasion}
@@ -82,13 +83,17 @@ PROMPT_TEMPLATES = {
 def extract_product_info(product_input, gender):
     """Extract or generate product information based on input and gender"""
     
-    # Basic product name extraction
-    if "http" in product_input:
-        # Extract product name from URL (simplified)
-        product_name = product_input.split("/")[-1].replace("-", " ").replace("_", " ").title()
-    else:
-        product_name = product_input.strip()
-    
+    # Use the new get_product_details to fetch information
+    product_details = get_product_details(product_input)
+
+    if not product_details:
+        # Fallback to basic extraction if detailed info not found
+        if "http" in product_input:
+            product_name = product_input.split("/")[-1].replace("-", " ").replace("_", " ").title()
+        else:
+            product_name = product_input.strip()
+        product_details = {"name": product_name}
+
     # Gender-based defaults
     if gender == "female":
         defaults = {
@@ -166,12 +171,12 @@ def extract_product_info(product_input, gender):
             "lifestyle_style": "Minimalist, đa năng"
         }
     
-    # Combine product name with defaults
-    product_info = defaults.copy()
-    product_info["product_name"] = product_name
-    product_info["gender"] = gender
+    # Merge fetched details with defaults, prioritizing fetched details
+    final_product_info = defaults.copy()
+    final_product_info.update(product_details)
+    final_product_info["gender"] = gender # Ensure gender is always from input
     
-    return product_info
+    return final_product_info
 
 def generate_prompts_for_product(product_input, gender):
     """Generate all 5 image type prompts for a single product"""
@@ -195,7 +200,7 @@ def generate_prompts_for_product(product_input, gender):
         "imageType5": prompts["image_type_5"]
     }
 
-@prompt_bp.route('/generate_prompts', methods=['POST'])
+@prompt_bp.route("/generate_prompts", methods=["POST"])
 @cross_origin()
 def generate_prompts():
     try:
@@ -204,8 +209,8 @@ def generate_prompts():
         if not data:
             return jsonify({"error": "No data provided"}), 400
             
-        product_inputs = data.get('productInputs', [])
-        gender = data.get('gender', '')
+        product_inputs = data.get("productInputs", [])
+        gender = data.get("gender", "")
         
         if not product_inputs or not gender:
             return jsonify({"error": "Missing productInputs or gender"}), 400
@@ -225,7 +230,7 @@ def generate_prompts():
     except Exception as e:
         return jsonify({"error": f"Internal server error: {str(e)}"}), 500
 
-@prompt_bp.route('/generate_manus_task', methods=['POST'])
+@prompt_bp.route("/generate_manus_task", methods=["POST"])
 @cross_origin()
 def generate_manus_task():
     try:
@@ -234,7 +239,7 @@ def generate_manus_task():
         if not data:
             return jsonify({"error": "No data provided"}), 400
             
-        prompts = data.get('prompts', [])
+        prompts = data.get("prompts", [])
         
         if not prompts:
             return jsonify({"error": "No prompts provided"}), 400
@@ -243,10 +248,10 @@ def generate_manus_task():
         task_description = "Tạo 5 loại hình ảnh sản phẩm nước hoa theo các prompt sau:\n\n"
         
         for i, product_prompts in enumerate(prompts, 1):
-            product_name = product_prompts.get('productName', f'Sản phẩm {i}')
+            product_name = product_prompts.get("productName", f"Sản phẩm {i}")
             task_description += f"=== {product_name} ===\n\n"
             
-            task_description += f"**Hình ảnh 1 - Khung thông tin sản phẩm cho {product_name}:**\n{product_prompts.get('imageType1', '')}\n\n"
+            task_description += f"**Hình ảnh 1 - Khung thông tin sản phẩm cho {product_name}:**\n{product_prompts.get("imageType1", "")}\n\n"
             task_description += f"**Hình ảnh 2 - Phong cách infographic cho {product_name}:**\n{product_prompts.get("imageType2", "")}\n\n"
             task_description += f"**Hình ảnh 3 - Sản phẩm trong thiên nhiên cho {product_name}:**\n{product_prompts.get("imageType3", "")}\n\n"
             task_description += f"**Hình ảnh 4 - Góc chụp thay thế cho {product_name}:**\n{product_prompts.get("imageType4", "")}\n\n"
@@ -262,4 +267,6 @@ def generate_manus_task():
         
     except Exception as e:
         return jsonify({"error": f"Internal server error: {str(e)}"}), 500
+
+
 
