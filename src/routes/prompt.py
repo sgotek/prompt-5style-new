@@ -8,11 +8,11 @@ prompt_bp = Blueprint("prompt", __name__)
 
 # Template prompts for each image type
 PROMPT_TEMPLATES = {
-    "image_type_1": """Tạo hình ảnh sản phẩm nước hoa {product_name} được lồng thông tin vào trong khung hình theo phong cách infographic chuyên nghiệp. Hình ảnh phải bao gồm:
-- Chai nước hoa {product_name} được đặt ở vị trí trung tâm
+    "image_type_1": """Tạo hình ảnh sản phẩm nước hoa {name} được lồng thông tin vào trong khung hình theo phong cách infographic chuyên nghiệp. Hình ảnh phải bao gồm:
+- Chai nước hoa {name} được đặt ở vị trí trung tâm
 - Khung thông tin sản phẩm với nền trong suốt hoặc màu nhẹ
 - Thông tin chi tiết bằng tiếng Việt với font Unicode rõ ràng:
-  + Tên sản phẩm: {product_name}
+  + Tên sản phẩm: {name}
   + Loại: {type}
   + Lưu hương: {longevity}
   + Tỏa hương: {sillage}
@@ -25,8 +25,8 @@ PROMPT_TEMPLATES = {
 - Màu sắc hài hòa với tông màu của chai nước hoa
 - Layout cân đối, dễ đọc, thông tin được sắp xếp khoa học""",
 
-    "image_type_2": """Tạo hình ảnh sản phẩm {product_name} theo phong cách đồ họa thông tin (infographic) với các chi tiết chính được tích hợp một cách tinh tế bằng tiếng Việt - font Unicode:
-- Chai nước hoa {product_name} là điểm nhấn chính
+    "image_type_2": """Tạo hình ảnh sản phẩm {name} theo phong cách đồ họa thông tin (infographic) với các chi tiết chính được tích hợp một cách tinh tế bằng tiếng Việt - font Unicode:
+- Chai nước hoa {name} là điểm nhấn chính
 - Các biểu tượng và icon minh họa cho từng đặc tính
 - Thông tin được trình bày dưới dạng infographic:
   + Biểu đồ lưu hương: {longevity}
@@ -38,41 +38,41 @@ PROMPT_TEMPLATES = {
 - Layout sáng tạo, thông tin được visualize một cách hấp dẫn
 - Background gradient hoặc pattern tinh tế""",
 
-    "image_type_3": """Tạo hình ảnh chai nước hoa {product_name} hòa mình vào môi trường tự nhiên, phản chiếu mùi hương của nó:
-- Chai {product_name} được đặt trong bối cảnh tự nhiên phù hợp với notes mùi hương
+    "image_type_3": """Tạo hình ảnh chai nước hoa {name} hòa mình vào môi trường tự nhiên, phản chiếu mùi hương của nó:
+- Chai {name} được đặt trong bối cảnh tự nhiên phù hợp với notes mùi hương
 - Môi trường tự nhiên: {natural_environment}
 - Ánh sáng tự nhiên tạo hiệu ứng lung linh trên chai
 - Các yếu tố tự nhiên xung quanh phản ánh mùi hương: {scent_elements}
 - Thông tin sản phẩm ngắn gọn được tích hợp tinh tế:
-  + Tên: {product_name}
+  + Tên: {name}
   + Phong cách: {style_description}
   + Cảm xúc: {emotion}
 - Text overlay với font Unicode Việt Nam, màu sắc hài hòa với môi trường
 - Composition cân đối giữa sản phẩm và thiên nhiên
 - Mood phù hợp với {gender} và tính cách mùi hương""",
 
-    "image_type_4": """Tạo một bức ảnh sản phẩm {product_name} độc đáo gợi lên trực quan mùi hương hoặc tâm trạng của sản phẩm:
-- Góc chụp sáng tạo, khác biệt cho chai {product_name}
+    "image_type_4": """Tạo một bức ảnh sản phẩm {name} độc đáo gợi lên trực quan mùi hương hoặc tâm trạng của sản phẩm:
+- Góc chụp sáng tạo, khác biệt cho chai {name}
 - Visual metaphor thể hiện mùi hương: {scent_metaphor}
 - Hiệu ứng ánh sáng và bóng đổ tạo drama
 - Màu sắc và texture gợi lên cảm giác mùi hương
 - Props và styling phù hợp với concept: {styling_props}
 - Thông tin sản phẩm ngắn gọn:
-  + {product_name}
+  + {name}
   + Đặc trưng: {signature_trait}
   + Cảm giác: {sensory_description}
 - Typography nghệ thuật với font Unicode Việt Nam
 - Composition tạo focus mạnh vào sản phẩm
 - Mood và atmosphere phù hợp với {gender}""",
 
-    "image_type_5": """Tạo hình ảnh một mô hình với sản phẩm {product_name} trong bối cảnh thực tế liên quan đến đặc tính của nước hoa:
+    "image_type_5": """Tạo hình ảnh một mô hình với sản phẩm {name} trong bối cảnh thực tế liên quan đến đặc tính của nước hoa:
 - Model {gender_model} trong bối cảnh: {lifestyle_context}
-- Chai {product_name} được tích hợp tự nhiên vào scene
+- Chai {name} được tích hợp tự nhiên vào scene
 - Styling và makeup phù hợp với tính cách mùi hương
 - Lighting và mood phản ánh đặc tính sản phẩm: {product_personality}
 - Background và props hỗ trợ storytelling: {story_elements}
 - Thông tin sản phẩm được đặt tinh tế:
-  + {product_name}
+  + {name}
   + Phù hợp: {suitable_for}
   + Phong cách: {lifestyle_style}
 - Text integration tự nhiên với font Unicode Việt Nam
@@ -192,7 +192,7 @@ def generate_prompts_for_product(product_input, gender):
             prompts[image_type] = f"Error generating prompt for {image_type}: Missing key {e}"
     
     return {
-        "productName": product_info["product_name"],
+        "productName": product_info.get("name", product_info.get("product_name", f"Sản phẩm {product_input}")),
         "imageType1": prompts["image_type_1"],
         "imageType2": prompts["image_type_2"], 
         "imageType3": prompts["image_type_3"],
