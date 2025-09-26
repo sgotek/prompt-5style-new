@@ -251,11 +251,11 @@ def generate_manus_task():
             product_name = product_prompts.get("productName", f"Sản phẩm {i}")
             task_description += f"=== {product_name} ===\n\n"
             
-            task_description += f"**Hình ảnh 1 - Khung thông tin sản phẩm cho {product_name}:**\n{product_prompts.get("imageType1", "")}\n\n"
-            task_description += f"**Hình ảnh 2 - Phong cách infographic cho {product_name}:**\n{product_prompts.get("imageType2", "")}\n\n"
-            task_description += f"**Hình ảnh 3 - Sản phẩm trong thiên nhiên cho {product_name}:**\n{product_prompts.get("imageType3", "")}\n\n"
-            task_description += f"**Hình ảnh 4 - Góc chụp thay thế cho {product_name}:**\n{product_prompts.get("imageType4", "")}\n\n"
-            task_description += f"**Hình ảnh 5 - Mô hình trong môi trường cho {product_name}:**\n{product_prompts.get("imageType5", "")}\n\n"
+            task_description += f'**Hình ảnh 1 - Khung thông tin sản phẩm cho {product_name}:**\n{product_prompts.get("imageType1", "")}\n\n'
+            task_description += f'**Hình ảnh 2 - Phong cách infographic cho {product_name}:**\n{product_prompts.get("imageType2", "")}\n\n'
+            task_description += f'**Hình ảnh 3 - Sản phẩm trong thiên nhiên cho {product_name}:**\n{product_prompts.get("imageType3", "")}\n\n'
+            task_description += f'**Hình ảnh 4 - Góc chụp thay thế cho {product_name}:**\n{product_prompts.get("imageType4", "")}\n\n'
+            task_description += f'**Hình ảnh 5 - Mô hình trong môi trường cho {product_name}:**\n{product_prompts.get("imageType5", "")}\n\n'
             task_description += "---\n\n"
         
         task_description += "Lưu ý: Tất cả hình ảnh phải sử dụng font Unicode cho tiếng Việt, tối ưu theo format tham khảo, thay đổi ngữ cảnh tùy theo sản phẩm và giới tính."
