@@ -2,10 +2,14 @@
 import requests
 from bs4 import BeautifulSoup
 import re
+import json
 
 def extract_info_from_url(url):
     try:
-        response = requests.get(url)
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+        response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()  # Raise an HTTPError for bad responses (4xx or 5xx)
         soup = BeautifulSoup(response.text, 'html.parser')
 
@@ -36,17 +40,48 @@ def extract_info_from_url(url):
             "lifestyle_style": ""
         }
 
-        # Attempt to extract product name from title or specific tags
-        name_tag = soup.find('h1') or soup.find('h2') or soup.find('meta', property='og:title')
+        # Extract product name
+        name_tag = soup.find('h1', class_=re.compile(r'product|title', re.I)) or \
+                   soup.find('h2', class_=re.compile(r'product|title', re.I)) or \
+                   soup.find('meta', property='og:title')
         if name_tag:
             product_data["name"] = name_tag.get_text(strip=True) if not name_tag.has_attr('content') else name_tag['content']
-            # Clean up name if it contains brand or extra info
             product_data["name"] = re.sub(r'\|.*| - .*| – .*', '', product_data["name"]).strip()
             product_data["name"] = product_data["name"].replace("Nước hoa", "").strip()
 
-        # More specific extraction logic can be added here based on common e-commerce structures
-        # For example, looking for specific divs/spans with class names like 'product-price', 'scent-notes', etc.
-        # This is a placeholder for more advanced scraping logic.
+        # Extract description/special notes
+        description_tag = soup.find('div', class_=re.compile(r'description|content', re.I)) or \
+                          soup.find('p', class_=re.compile(r'description|content', re.I))
+        if description_tag:
+            text_content = description_tag.get_text(separator=' ', strip=True)
+            product_data["special_notes"] = (text_content[:200] + '...') if len(text_content) > 200 else text_content
+
+        # Extract scent notes (Mùi hương chính) from the right sidebar
+        scent_accords_div = soup.find('div', class_='muichinh')
+        if scent_accords_div:
+            scent_elements = [a.get_text(strip=True) for a in scent_accords_div.find_all('a')]
+            if scent_elements:
+                product_data["scent_elements"] = ", ".join(scent_elements)
+
+        # Extract longevity and sillage from the right sidebar (icons)
+        # This requires more specific parsing of the icon-based information
+        # For now, we'll look for text patterns near these icons
+        longevity_sillage_div = soup.find('div', class_='thongso-nuochoa')
+        if longevity_sillage_div:
+            longevity_match = re.search(r'Lưu đến (\d+h)', longevity_sillage_div.get_text())
+            if longevity_match: product_data["longevity"] = longevity_match.group(1)
+            sillage_match = re.search(r'Toả (\~\d+\.\d+ mét)', longevity_sillage_div.get_text())
+            if sillage_match: product_data["sillage"] = sillage_match.group(1)
+
+        # Extract occasion (Dùng khi nào) - Mùa (Xuân, Hè, Thu, Đông) and Thời điểm (Ngày, Đêm)
+        occasion_elements = []
+        for season in ['Xuân', 'Hè', 'Thu', 'Đông']:
+            if soup.find('div', string=season, class_='active'): # Assuming 'active' class for selected
+                occasion_elements.append(season)
+        for time_of_day in ['Ngày', 'Đêm']:
+            if soup.find('div', string=time_of_day, class_='active'):
+                occasion_elements.append(time_of_day)
+        if occasion_elements: product_data["occasion"] = ", ".join(occasion_elements)
 
         return product_data
 
