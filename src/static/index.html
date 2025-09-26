@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Prompt 5 Loại Hình Ảnh Nước Hoa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e1e8ed;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e1e8ed;
+        }
+
+        .results h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .product-result {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #667eea;
+        }
+
+        .product-result h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .image-type {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .image-type h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .image-type p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .action-buttons {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .action-buttons.show {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal textarea {
+            width: 100%;
+            height: 400px;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 Tạo Prompt 5 Loại Hình Ảnh Nước Hoa</h1>
+            <p>Tạo prompt chuyên nghiệp cho 5 loại hình ảnh sản phẩm nước hoa với thông tin tiếng Việt</p>
+        </div>
+
+        <div class="form-container">
+            <form id="promptForm">
+                <div class="form-group">
+                    <label for="productInputs">
+                        📝 Link/Tên sản phẩm (mỗi dòng một sản phẩm, tối đa 10 sản phẩm):
+                    </label>
+                    <textarea 
+                        id="productInputs" 
+                        name="productInputs" 
+                        placeholder="Nhập link hoặc tên sản phẩm (mỗi dòng một sản phẩm)&#10;Ví dụ:&#10;Chanel No.5&#10;Dior Sauvage&#10;Tom Ford Black Orchid"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">👤 Giới tính:</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">-- Chọn giới tính --</option>
+                        <option value="female">👩 Nữ</option>
+                        <option value="male">👨 Nam</option>
+                        <option value="unisex">👫 Unisex</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    ✨ Tạo Prompt 5 Loại Hình Ảnh
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Đang tạo prompt cho 5 loại hình ảnh...</p>
+            </div>
+
+            <div class="results" id="results">
+                <h2>🎨 Kết Quả Prompt</h2>
+                <div id="resultsContent"></div>
+            </div>
+
+            <div class="action-buttons" id="actionButtons">
+                <button class="action-btn copy-btn" id="copyBtn">
+                    📋 Sao Chép Tất Cả Prompt
+                </button>
+                <button class="action-btn reset-btn" id="resetBtn">
+                    🔄 Tạo Mới
+                </button>
+            </div>
+
+            <div id="messages"></div>
+        </div>
+    </div>
+
+    <!-- Modal for displaying full prompt -->
+    <div class="modal" id="promptModal">
+        <div class="modal-content">
+            <h2>📋 Prompt Hoàn Chỉnh</h2>
+            <p><strong>Hướng dẫn:</strong> Sao chép nội dung bên dưới và dán vào Manus.im để tạo hình ảnh</p>
+            <textarea id="fullPromptText" readonly></textarea>
+            <div class="modal-buttons">
+                <button class="action-btn copy-btn" id="modalCopyBtn">📋 Sao Chép</button>
+                <button class="action-btn" id="openManusBtn" style="background: #007bff; color: white;">🚀 Mở Manus.im</button>
+                <button class="action-btn reset-btn" id="closeModalBtn">❌ Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('promptForm');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const resultsContent = document.getElementById('resultsContent');
+        const actionButtons = document.getElementById('actionButtons');
+        const messages = document.getElementById('messages');
+        const modal = document.getElementById('promptModal');
+        const fullPromptText = document.getElementById('fullPromptText');
+        
+        let generatedPrompts = [];
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productInputs = document.getElementById('productInputs').value
+                .split('\n')
+                .filter(line => line.trim() !== '');
+            const gender = document.getElementById('gender').value;
+
+            // Validation
+            if (productInputs.length === 0 || !gender) {
+                showMessage('Vui lòng điền đầy đủ thông tin sản phẩm và giới tính.', 'error');
+                return;
+            }
+
+            if (productInputs.length > 10) {
+                showMessage('Vui lòng chỉ nhập tối đa 10 sản phẩm.', 'error');
+                return;
+            }
+
+            // Show loading
+            showLoading(true);
+            hideResults();
+            clearMessages();
+
+            try {
+                const response = await fetch('/generate_prompts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productInputs: productInputs,
+                        gender: gender
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                generatedPrompts = data.prompts;
+
+                if (generatedPrompts && generatedPrompts.length > 0) {
+                    displayResults(generatedPrompts);
+                    showMessage('✅ Tạo prompt thành công!', 'success');
+                } else {
+                    showMessage('Không thể tạo prompt cho các sản phẩm đã nhập.', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage(`Đã xảy ra lỗi khi tạo prompt: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Display results
+        function displayResults(prompts) {
+            resultsContent.innerHTML = '';
+            
+            prompts.forEach((product, index) => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product-result';
+                
+                productDiv.innerHTML = `
+                    <h3>🌟 ${product.productName || `Sản phẩm ${index + 1}`}</h3>
+                    
+                    <div class="image-type">
+                        <h4>🖼️ Hình ảnh 1 - Khung thông tin sản phẩm</h4>
+                        <p>${product.imageType1}</p>
+                    </div>
+                    
+                    <div class="image-type">
+                        <h4>📊 Hình ảnh 2 - Phong cách infographic</h4>
+                        <p>${product.imageType2}</p>
+                    </div>
+                    
+                    <div class="image-type">
+                        <h4>🌿 Hình ảnh 3 - Sản phẩm trong thiên nhiên</h4>
+                        <p>${product.imageType3}</p>
+                    </div>
+                    
+                    <div class="image-type">
+                        <h4>📸 Hình ảnh 4 - Góc chụp thay thế</h4>
+                        <p>${product.imageType4}</p>
+                    </div>
+                    
+                    <div class="image-type">
+                        <h4>👤 Hình ảnh 5 - Mô hình trong môi trường</h4>
+                        <p>${product.imageType5}</p>
+                    </div>
+                `;
+                
+                resultsContent.appendChild(productDiv);
+            });
+            
+            results.style.display = 'block';
+            actionButtons.classList.add('show');
+        }
+
+        // Copy all prompts
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            if (generatedPrompts.length === 0) {
+                showMessage('Không có prompt nào để sao chép.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/generate_manus_task', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompts: generatedPrompts })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                fullPromptText.value = data.task_description;
+                modal.style.display = 'block';
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage(`Đã xảy ra lỗi khi tạo task: ${error.message}`, 'error');
+            }
+        });
+
+        // Modal copy button
+        document.getElementById('modalCopyBtn').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(fullPromptText.value);
+                showMessage('✅ Đã sao chép prompt vào clipboard!', 'success');
+            } catch (err) {
+                // Fallback for older browsers
+                fullPromptText.select();
+                document.execCommand('copy');
+                showMessage('✅ Đã sao chép prompt vào clipboard!', 'success');
+            }
+        });
+
+        // Open Manus.im
+        document.getElementById('openManusBtn').addEventListener('click', () => {
+            window.open('https://manus.im', '_blank');
+        });
+
+        // Close modal
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Reset form
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            form.reset();
+            hideResults();
+            clearMessages();
+            generatedPrompts = [];
+        });
+
+        // Utility functions
+        function showLoading(show) {
+            loading.style.display = show ? 'block' : 'none';
+            document.getElementById('submitBtn').disabled = show;
+        }
+
+        function hideResults() {
+            results.style.display = 'none';
+            actionButtons.classList.remove('show');
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+            messageDiv.textContent = message;
+            
+            messages.innerHTML = '';
+            messages.appendChild(messageDiv);
+            
+            // Auto-hide success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.style.opacity = '0';
+                    setTimeout(() => messageDiv.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        function clearMessages() {
+            messages.innerHTML = '';
+        }
+
+        // Add some interactive effects
+        document.querySelectorAll('.form-group input, .form-group textarea, .form-group select').forEach(element => {
+            element.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            element.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
